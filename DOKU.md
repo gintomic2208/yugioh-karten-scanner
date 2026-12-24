@@ -29,4 +29,4 @@ Auf unruhigem Untergrund wird die Karte meist noch erkannt, die Kante fürs Cent
 - Cardmarket hat einen Preis für alle Sprachen und Auflagen. Eine 1. Auflage kann deutlich mehr wert sein.
 - „Letzter Verkauf“ ist der Tagesschnitt echter Verkäufe, kein Einzelverkauf.
 - Die Seltenheit wird nicht aus dem Foto geraten, wenn ein Druck mehrere hat.
-- Neue Sets brauchen einen neuen Katalog und damit eine neue App-Version.
+- Neue Sets brauchen einen neuen Katalog und eine selbst gebaute App (siehe README).

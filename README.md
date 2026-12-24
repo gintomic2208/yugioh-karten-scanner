@@ -42,7 +42,7 @@ Fotos und Sammlung liegen nur auf dem Handy. Wenn du die App deinstallierst, sin
 - Auf unruhigem Untergrund stimmt das Centering oft nicht (Kante nur in 17 von 40 Tests richtig).
 - Cardmarket nennt einen Preis für alle Sprachen und Auflagen. Eine 1. Auflage kann deutlich mehr wert sein.
 - Das Centering sagt keine PSA-Note voraus, und den Zustand deiner Karte bewertet die App nicht.
-- Neue Sets kommen erst mit einer neuen App-Version dazu.
+- Das ist die endgültige Version, weitere sind nicht geplant. Der Kartenkatalog hat den Stand 24.12.2026, später erschienene Sets erkennt die App nicht. Preise werden weiter aktuell abgerufen, solange die Quellen erreichbar sind.
 
 ## Selbst bauen (für Entwickler)
 Die Anleitung ist für Windows geschrieben und dort getestet.
