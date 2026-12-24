@@ -1,0 +1,1 @@
+{ "appId": "de.kartenscanner.yugioh", "appName": "Yu-Gi-Oh! Scanner", "webDir": "dist", "android": { "backgroundColor": "#03040f" }, "plugins": { "SystemBars": { "style": "DARK" } } }

@@ -1,0 +1,39 @@
+{
+  "name": "yugioh-karten-scanner",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "node --test \"tests/*.test.ts\"",
+    "setup": "node tools/setup.ts",
+    "icons": "node tools/icons.ts",
+    "download": "node tools/download.ts",
+    "catalog": "node tools/build-catalog.ts",
+    "index": "node tools/build-index.ts",
+    "eval": "node tools/eval.ts",
+    "apk": "node tools/apk.ts",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/camera": "^9.0.2",
+    "@capacitor/core": "^9.2.1",
+    "onnxruntime-web": "^1.31.1",
+    "preact": "^10.29.8"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
+    "@types/node": "^26.6.12",
+    "fake-indexeddb": "^6.2.9",
+    "onnxruntime-node": "^1.31.1",
+    "sharp": "^0.35.6",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}

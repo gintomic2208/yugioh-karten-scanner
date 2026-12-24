@@ -1,0 +1,20 @@
+node_modules/
+dist/
+assets/models/
+assets/index/
+assets/kartenindex*
+tools/models/
+*.teil
+*.apk
+*.aab
+*.log
+
+# Geheim: Schlüssel und Signatur
+.env*
+signatur/
+*.jks
+*.keystore
+
+# Nur auf diesem Rechner
+local.properties
+.claude/
