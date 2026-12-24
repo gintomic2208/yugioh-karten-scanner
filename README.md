@@ -80,7 +80,7 @@ Neue Sets: nacheinander `npm run download`, `npm run catalog` und `npm run index
 Quellen, Messwerte und Technik: [DOKU.md](DOKU.md)
 
 ## Lizenz
-Für den Quellcode ist noch keine Lizenz festgelegt. Bis dahin gelten die gesetzlichen Urheberrechte: ansehen ja, weiterverwenden nur nach Rücksprache. Für Bestandteile anderer gelten deren Lizenzen:
+Der Quellcode steht unter der [MIT-Lizenz](LICENSE): Du darfst ihn nutzen, ändern und weitergeben, solange der Lizenztext dabei bleibt. Logos, Hintergründe und Kartenbilder sind davon ausgenommen. Für Bestandteile anderer gelten deren Lizenzen:
 - Set-Listen und Setnummern [Yugipedia](https://yugipedia.com): CC BY-SA 4.0. Der daraus gebaute Katalog steht unter derselben Lizenz.
 - [YGOJSON](https://github.com/iconmaster5326/YGOJSON): MIT
 - Kartendaten und Bilder: [YGOPRODeck](https://ygoprodeck.com). Kartenbilder © Konami.
