@@ -1,4 +1,5 @@
 import { CapacitorHttp } from '@capacitor/core';
+import { de } from '../lang/de.ts';
 import type { Api } from './worker.ts';
 
 const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
@@ -12,7 +13,7 @@ async function direct({ http, url, headers }: { http: number; url: string; heade
   } catch { worker.postMessage({ http, status: 0 }); }
 }
 worker.onmessage = ({ data }) => { if (data.helper) return helper(); if (data.http) return void direct(data); const p = open.get(data.id); open.delete(data.id); if (data.error) p?.no(new Error(data.error.message)); else p?.ok(data.value as never); };
-const failed = () => { for (const p of open.values()) p.no(new Error('Die Erkennung konnte nicht starten. Bitte die App neu öffnen und Android System WebView aktualisieren.')); open.clear(); };
+const failed = () => { for (const p of open.values()) p.no(new Error(de.worker_failed)); open.clear(); };
 worker.onerror = failed;
 // Helfer starten hier und reden über einen eigenen Kanal mit dem Haupt-Worker: Nicht jede WebView erlaubt Worker aus Workern
 function helper() {

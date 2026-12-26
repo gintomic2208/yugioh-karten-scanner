@@ -149,8 +149,8 @@ export class Catalog {
   /** Neueste zuerst. */
   sortByDate(rows: number[]): number[] { const date = (i: number) => { const [set, , , region] = this.data.prints[i]!, d = this.data.sets[set]!.dates; return d[region] ?? Object.values(d)[0] ?? ''; }; return rows.toSorted((a, b) => date(b).localeCompare(date(a))); }
 
-  /** Manuelle Suche nach Name, Set und Setnummer in beliebiger Reihenfolge, z. B. „Dunkler Magier“ oder „LOB-DE001“. */
-  search(text: string, language?: Language, limit = 60): CardRef[] {
+  /** Manuelle Suche nach Name, Set und Setnummer in beliebiger Reihenfolge, z. B. „Dunkler Magier“ oder „LOB-DE001“. Drucke in der Sprache `first` stehen oben. */
+  search(text: string, language?: Language, first: Language = 'de', limit = 60): CardRef[] {
     const words = text.trim().split(/\s+/).flatMap(w => /^[a-z0-9]+-[a-z]*\d*$/i.test(w) && !this.names.has(squash(w)) ? [{ code: codeKey(w), word: fold(w) }] : fold(w).split(' ').filter(Boolean).map(word => ({ code: codeKey(word), word })));
     if (!words.length) return [];
     const has = (hay: string[]) => hay.map(h => words.reduce((m, w, i) => m | (h.includes(` ${w.word}`) ? 1 << i : 0), 0)), inCard = has(this.haystack), inSet = has(this.setHaystack), all = (1 << words.length) - 1;
@@ -159,7 +159,7 @@ export class Catalog {
       if (language && REGION[region] !== language) return;
       let m = inCard[card]! | inSet[set]!;
       if (m !== all) { const k = codeKey(code); words.forEach((w, i) => { if (w.code.length > 2 && k.startsWith(w.code)) m |= 1 << i; }); }
-      if (m === all) found.push({ row, score: (inCard[card] === all ? 1 : 0) + (this.haystack[card]!.startsWith(` ${start}`) ? 1 : 0) + (squash(this.nameOf(card, REGION[region])) === squash(text) ? 2 : 0) + (REGION[region] === 'de' ? 0.5 : 0) });
+      if (m === all) found.push({ row, score: (inCard[card] === all ? 1 : 0) + (this.haystack[card]!.startsWith(` ${start}`) ? 1 : 0) + (squash(this.nameOf(card, REGION[region])) === squash(text) ? 2 : 0) + (REGION[region] === first ? 0.5 : 0) });
     });
     const order = new Map(this.sortByDate(found.map(f => f.row)).map((r, i) => [r, i]));
     return found.sort((a, b) => b.score - a.score || order.get(a.row)! - order.get(b.row)!).slice(0, limit).map(f => this.ref(f.row));

@@ -7,6 +7,7 @@ import { getValuation } from '../core/prices.ts';
 import { AppError } from '../core/remote.ts';
 import { analyse } from '../core/scan.ts';
 import type { CardRef, Language, ScanResult, Variant } from '../core/types.ts';
+import { de, fill } from '../lang/de.ts';
 import { pool, type Helper } from './pool.ts';
 import { Store } from './store.ts';
 
@@ -50,8 +51,8 @@ ready.catch(() => {});
 
 async function decode(blob: Blob): Promise<Image> {
   let bmp: ImageBitmap;
-  try { bmp = await createImageBitmap(blob); } catch { throw new AppError(415, 'bild', 'Diese Datei lässt sich nicht als Bild öffnen. Bitte ein Foto als JPG oder PNG verwenden.'); }
-  if (Math.min(bmp.width, bmp.height) < 200) throw new AppError(422, 'bild', 'Das Bild ist zu klein. Bitte ein größeres Foto verwenden.');
+  try { bmp = await createImageBitmap(blob); } catch { throw new AppError(415, 'bild', de.photo_unreadable); }
+  if (Math.min(bmp.width, bmp.height) < 200) throw new AppError(422, 'bild', de.photo_tiny);
   const k = Math.min(1, 3000 / Math.max(bmp.width, bmp.height)), width = Math.round(bmp.width * k), height = Math.round(bmp.height * k);
   const g = new OffscreenCanvas(width, height).getContext('2d', { willReadFrequently: true })!;
   g.imageSmoothingQuality = 'high'; g.drawImage(bmp, 0, 0, width, height); bmp.close();
@@ -67,13 +68,13 @@ function jpeg({ data, width, height }: Image, quality = 0.88): Promise<Blob> {
 }
 
 let last: { img: Image; photo: Blob; quads: Quad[] } | null = null;
-async function finish(img: Image, photo: Blob, known?: { quads: Quad[]; selected: number }): Promise<ScanResult> {
-  const { analysis, view } = await analyse(rt, await ready, img, known);
+async function finish(img: Image, photo: Blob, first: Language, known?: { quads: Quad[]; selected: number }): Promise<ScanResult> {
+  const { analysis, view } = await analyse(rt, await ready, img, known, first);
   last = { img, photo, quads: analysis.quads as Quad[] };
   return { ...analysis, photo, width: img.width, height: img.height, card: view && await jpeg(view), thumb: view && await jpeg(resize(view, 330, 467), 0.85) };
 }
 
-const card = async (key: string): Promise<CardRef> => { const c = (await ready).get(key); if (!c) throw new AppError(404, 'karte', 'Diese Karte gibt es im Katalog nicht.'); return c; };
+const card = async (key: string): Promise<CardRef> => { const c = (await ready).get(key); if (!c) throw new AppError(404, 'karte', de.card_unknown); return c; };
 
 const waiting = new Map<number, { ok: (r: Response) => void; no: (e: Error) => void }>();
 let calls = 0;
@@ -88,12 +89,14 @@ const api = {
     for (const model of ['dinov2-small', 'PP-OCRv5_mobile_det', 'latin_PP-OCRv5_mobile_rec']) await helpers.load(model);
     return { cards: c.cardCount, prints: c.printCount, built: c.built };
   },
-  async scan(blob: Blob) {
+  async scan(blob: Blob, first: Language) {
     const img = await decode(blob), k = Math.min(1, 2000 / Math.max(img.width, img.height));
-    return finish(img, await jpeg(k < 1 ? resize(img, Math.round(img.width * k), Math.round(img.height * k)) : img, 0.86));
+    return finish(img, await jpeg(k < 1 ? resize(img, Math.round(img.width * k), Math.round(img.height * k)) : img, 0.86), first);
   },
-  async select(index: number) { if (!last?.quads[index]) throw new AppError(404, 'scan', 'Diese Aufnahme ist nicht mehr vorhanden. Bitte neu fotografieren.'); return finish(last.img, last.photo, { quads: last.quads, selected: index }); },
-  async search(text: string, language?: Language) { return (await ready).search(text, language); },
+  async select(index: number, first: Language) { if (!last?.quads[index]) throw new AppError(404, 'scan', de.photo_gone); return finish(last.img, last.photo, first, { quads: last.quads, selected: index }); },
+  async search(text: string, language: Language | undefined, first: Language) { return (await ready).search(text, language, first); },
+  /** Offizieller Name der Karte in einer Sprache, sonst der englische. */
+  async nameIn(id: string, language: Language) { const c = await ready, i = c.withPasscode(Number(id)); return i === undefined ? '' : c.nameOf(i, language); },
   async details(key: string) { return getDetails(await ready, await card(key)); },
   async inLanguage(key: string, language: Language) { return (await ready).inLanguage(await card(key), language) ?? null; },
   async valuation(key: string, variant: Variant, how: { fresh?: boolean }) { return getValuation({ store: await store, catalog: await ready, fetcher }, await card(key), variant, how); },
@@ -114,6 +117,6 @@ self.onmessage = async ({ data }: MessageEvent<Call | Answer | Setup>) => {
   try { self.postMessage({ id, value: await (api[name] as (...a: never[]) => Promise<unknown>)(...args) }); }
   catch (e) {
     if (!(e instanceof AppError)) console.error(e);
-    self.postMessage({ id, error: e instanceof AppError ? { code: e.code, message: e.message } : { code: 'intern', message: `Das hat nicht geklappt. Bitte noch einmal versuchen. (${String(e).slice(0, 160)}, Speicher ${memory} GB)` } });
+    self.postMessage({ id, error: e instanceof AppError ? { code: e.code, message: e.message } : { code: 'intern', message: fill(de.failed_detail, { detail: String(e).slice(0, 160), gb: memory }) } });
   }
 };

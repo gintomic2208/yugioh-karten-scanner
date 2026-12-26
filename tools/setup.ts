@@ -16,7 +16,7 @@ export const files = [
   { name: 'assets/models/latin_PP-OCRv5_mobile_rec.yml', url: 'https://huggingface.co/PaddlePaddle/latin_PP-OCRv5_mobile_rec_onnx/resolve/main/inference.yml', sha256: '0bbe984570f597af3638e50bdf2e8276f3ab26a61966096538b3b0d1849f5c84' },
 ];
 /** Selbst berechnet dauert der Index Stunden, deshalb liegt er fertig beim Release. */
-const index = { name: 'assets/kartenindex.tar.gz', url: 'https://github.com/gintomic2208/yugioh-karten-scanner/releases/download/v1.0.0/kartenindex.tar.gz', sha256: '71695ca60edb47aaa0551bdaa772d364f6d7b30074fe246144454c99aedd7f84' };
+const index = { name: 'assets/kartenindex.tar.gz', url: 'https://github.com/gintomic2208/yugioh-karten-scanner/releases/download/v1.1.0/kartenindex.tar.gz', sha256: 'dfcdc7f5da8adf7f63d38c3ec67fe3b8f7165886a624d4adb0f1d6573fbd16ea' };
 
 export async function setup() {
   const needIndex = !existsSync(join(root, 'assets/index/catalog.json'));

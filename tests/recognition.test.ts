@@ -50,7 +50,7 @@ test('Katalog: Namen, Sprachen, Suche und Bildvergleich', () => {
   assert.equal(c.name, 'Dunkler Magier'); assert.equal(c.setName, 'Legend of Blue Eyes DE'); assert.equal(c.key, key);
   assert.equal(catalog.inLanguage(c, 'en')?.number, 'LOB-005'); assert.deepEqual(catalog.languages(c), ['de', 'en']);
   assert.deepEqual(catalog.search('lob-de001').map(x => x.englishName), ['Blue-Eyes White Dragon']);
-  assert.equal(catalog.search('dunkler magier lob').length, 3); assert.equal(catalog.search('dark magician', 'de').length, 2); assert.deepEqual(catalog.search('gibtsnicht'), []);
+  assert.equal(catalog.search('dunkler magier lob').length, 3); assert.equal(catalog.search('dark magician', 'de').length, 2); assert.equal(catalog.search('dark magician', undefined, 'en')[0]?.language, 'en'); assert.deepEqual(catalog.search('gibtsnicht'), []);
   const v = new Int8Array(4 * DIM); [1, 2, 3, 4].forEach((d, row) => { v[row * DIM + d] = 100; });
   catalog.setVectors([46986414, 46986415, 89631139, 30208479], v);
   const q = new Float32Array(DIM); q[2] = 100 / SCALE;

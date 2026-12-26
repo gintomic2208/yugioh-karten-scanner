@@ -3,7 +3,7 @@ import { H, refineQuad, W } from './centering.ts';
 import { warp, type Image, type Quad } from './image.ts';
 import { cardImage, embed, type Runtime } from './models.ts';
 import { detectLanguage, findLines, JAPANESE, LATIN, readLines, type Line } from './ocr.ts';
-import { LANGUAGES, type Candidate, type EditionId, type Recognition } from './types.ts';
+import { LANGUAGES, type Candidate, type EditionId, type Language, type Recognition } from './types.ts';
 
 export type Evidence = { similarity: number; code: number; passcode: boolean; name: boolean };
 export type Ranked = Evidence & { card: number; score: number };
@@ -31,7 +31,7 @@ const middle = (b: Line['box']) => (b[1] + b[3]) / 2 / H;
 // Name oben; Setnummer rechts unter dem Bild, bei Pendelkarten links unten; Kartencode und Auflage ganz unten
 const HEAD = 0.14, MID = [0.66, 0.8] as const, FOOT = 0.9;
 
-export async function recognize(rt: Runtime, catalog: Catalog, img: Image, quad: Quad, similar?: Float32Array): Promise<Recognition & { upright: Quad }> {
+export async function recognize(rt: Runtime, catalog: Catalog, img: Image, quad: Quad, similar?: Float32Array, first: Language = 'de'): Promise<Recognition & { upright: Quad }> {
   const rate = (s: Float32Array) => ({ s, top: s.reduce((m, x) => Math.max(m, x), 0) }), compare = async (q: Quad) => rate(catalog.similarities((await embed(rt, [cardImage(img, q)]))[0]!));
   const readCard = async (q: Quad) => {
     const upright = refineQuad(img, q), card = warp(img, upright, W, H), boxes = await findLines(rt, card);
@@ -81,8 +81,8 @@ export async function recognize(rt: Runtime, catalog: Catalog, img: Image, quad:
     const same = language ? mine.filter(row => catalog.ref(row).language === language.language) : [];
     if (same.length) mine = same;
   }
-  // Deutsch und Englisch zuerst, innerhalb davon neueste zuerst
-  const place = new Map(mine.map(row => { const l = LANGUAGES.indexOf(catalog.ref(row).language); return [row, l < 2 ? l : 2]; }));
+  // Eigene Sprache, dann Deutsch und Englisch zuerst, innerhalb davon neueste zuerst
+  const place = new Map(mine.map(row => { const l = catalog.ref(row).language; return [row, l === first ? -1 : Math.min(2, LANGUAGES.indexOf(l))]; }));
   mine.sort((a, b) => place.get(a)! - place.get(b)!);
   return { candidates: mine.slice(0, 60).map(row => candidate(best, row)), known: mine.length > 1 ? catalog.ref(mine[0]!).name : null, sure: mine.length === 1 && best.code > 0, edition, upright };
 }

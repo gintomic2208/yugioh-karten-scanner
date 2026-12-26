@@ -1,3 +1,5 @@
+import { de, fill } from '../lang/de.ts';
+
 /** Dauerhafter Zwischenspeicher für Antworten der Preisquellen. */
 export type Cache = { cacheGet(url: string): Promise<{ body: string; at: string } | undefined>; cacheSet(url: string, body: string, at: string): Promise<void> };
 
@@ -25,16 +27,16 @@ async function load<T>(store: Cache, url: string, { maxAgeMs, headers, source, f
   const fallback = (e: AppError) => { if (cached) return { data: JSON.parse(cached.body) as T, at: cached.at, stale: true }; throw e; };
   let res: Response;
   try { res = await fetcher(url, { headers: { accept: 'application/json', ...headers }, signal: AbortSignal.timeout(15000) }); }
-  catch { return fallback(new AppError(503, 'offline', `${source} ist nicht erreichbar. Bitte die Internetverbindung prüfen.`)); }
+  catch { return fallback(new AppError(503, 'offline', fill(de.offline, { source }))); }
   if (res.status === 429) {
     const s = Number(res.headers.get('retry-after'));
-    return fallback(new AppError(429, 'limit', `Das Abfragelimit von ${source} ist erreicht.${s > 0 ? ` Wieder möglich in etwa ${s > 5400 ? Math.round(s / 3600) + ' Stunden' : Math.max(1, Math.ceil(s / 60)) + ' Minuten'}.` : ' Bitte später erneut versuchen.'}`));
+    return fallback(new AppError(429, 'limit', s > 5400 ? fill(de.limit_hours, { source, n: Math.round(s / 3600) }) : s > 0 ? fill(de.limit_minutes, { source, n: Math.max(1, Math.ceil(s / 60)) }) : fill(de.limit, { source })));
   }
-  if (res.status === 401 || res.status === 403) throw new AppError(502, 'abgelehnt', `${source} hat die Abfrage abgelehnt.`);
-  if (res.status !== 404 && !res.ok) return fallback(new AppError(502, 'quelle', `${source} antwortet gerade nicht richtig (Fehler ${res.status}).`));
+  if (res.status === 401 || res.status === 403) throw new AppError(502, 'abgelehnt', fill(de.source_refused, { source }));
+  if (res.status !== 404 && !res.ok) return fallback(new AppError(502, 'quelle', fill(de.source_error, { source, n: res.status })));
   let data: T | null = null;
   if (res.status !== 404) {
-    try { data = await res.json() as T; } catch { return fallback(new AppError(502, 'quelle', `${source} hat eine unlesbare Antwort geschickt.`)); }
+    try { data = await res.json() as T; } catch { return fallback(new AppError(502, 'quelle', fill(de.source_garbled, { source }))); }
   }
   const at = new Date().toISOString();
   // Voller Speicher darf keine Preisabfrage verhindern

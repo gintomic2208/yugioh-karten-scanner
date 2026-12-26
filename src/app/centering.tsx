@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { measure } from '../core/centering-math.ts';
 import { H, MARGIN, W } from '../core/centering.ts';
 import type { Centering, Lines } from '../core/types.ts';
-import { Notice, percent } from './ui.tsx';
+import { t } from '../lang/index.ts';
+import { Notice, percent, Rich } from './ui.tsx';
 
 type Ring = keyof Lines; type Side = keyof Lines['outer'];
-const NAMES = { outer: 'Kartenkante', inner: 'Innenrahmen', left: 'links', right: 'rechts', top: 'oben', bottom: 'unten' } as const;
 const LINES = (['outer', 'inner'] as const).flatMap(ring => (['left', 'right', 'top', 'bottom'] as const).map(side => ({ ring, side })));
 const SVG_W = W + 2 * MARGIN, SVG_H = H + 2 * MARGIN;
 const upright = (s: Side) => s === 'left' || s === 'right';
@@ -43,15 +43,15 @@ export function CenteringView({ card, value, onChange }: { card: Blob; value: Ce
 
   const m = measure(lines), known = value.manual || value.frame === 'gefunden';
   return <div class="centering">
-    {!known && <Notice kind="warn">Auf dieser Karte ist kein Rahmen sicher zu erkennen, etwa bei Full-Art-Karten. Ziehe die vier Innenlinien auf eine durchgehende Randlinie. Gibt es keine, lässt sich das Centering so nicht messen.</Notice>}
+    {!known && <Notice kind="warn">{t('frame_unclear')}</Notice>}
     <div class="stage">
-      {url && <img src={url} alt="Deine Karte, entzerrt" />}
-      <svg ref={svg} viewBox={`0 0 ${SVG_W} ${SVG_H}`} role="group" aria-label="Messlinien">
+      {url && <img src={url} alt={t('card_flat')} />}
+      <svg ref={svg} viewBox={`0 0 ${SVG_W} ${SVG_H}`} role="group" aria-label={t('lines')}>
         {LINES.map(({ ring, side }) => {
           const p = MARGIN + lines[ring][side] * (upright(side) ? W : H), box = lines[ring], on = active?.ring === ring && active.side === side;
           const [x1, y1, x2, y2] = upright(side) ? [p, MARGIN + box.top * H, p, MARGIN + box.bottom * H] : [MARGIN + box.left * W, p, MARGIN + box.right * W, p];
           // Greifflächen liegen je Ring an anderer Stelle, damit eng benachbarte Linien einzeln greifbar bleiben
-          const t = ring === 'outer' ? 0.3 : 0.7, cx = upright(side) ? p : x1 + (x2 - x1) * t, cy = upright(side) ? y1 + (y2 - y1) * t : p;
+          const along = ring === 'outer' ? 0.3 : 0.7, cx = upright(side) ? p : x1 + (x2 - x1) * along, cy = upright(side) ? y1 + (y2 - y1) * along : p;
           return <g key={ring + side} class={`${ring} ${on ? 'on' : ''}`} onPointerDown={e => drag(e as unknown as PointerEvent, ring, side)}>
             <line x1={x1} y1={y1} x2={x2} y2={y2} /><circle class="grab" cx={cx} cy={cy} r="75" /><circle class="knob" cx={cx} cy={cy} r="20" />
           </g>;
@@ -59,15 +59,15 @@ export function CenteringView({ card, value, onChange }: { card: Blob; value: Ce
       </svg>
     </div>
     <div class="nudge">
-      <span>{active ? `${NAMES[active.ring]} ${NAMES[active.side]}` : 'Linie antippen und ziehen'}</span>
-      <button type="button" disabled={!active} onClick={() => nudge(-1)} aria-label="Linie ein Stück nach links oder oben">−</button>
-      <button type="button" disabled={!active} onClick={() => nudge(1)} aria-label="Linie ein Stück nach rechts oder unten">+</button>
+      <span>{active ? `${t(active.ring)} ${t(active.side)}` : t('line_tap')}</span>
+      <button type="button" disabled={!active} onClick={() => nudge(-1)} aria-label={t('line_back')}>−</button>
+      <button type="button" disabled={!active} onClick={() => nudge(1)} aria-label={t('line_forward')}>+</button>
     </div>
     {known && m && <>
-      <dl class="ratios"><div><dt>links / rechts</dt><dd>{percent(m.leftRight.a)}/{percent(m.leftRight.b)}</dd></div><div><dt>oben / unten</dt><dd>{percent(m.topBottom.a)}/{percent(m.topBottom.b)}</dd></div></dl>
-      <p class="verdict">{m.grade ? <>Vorderseite erfüllt die PSA-Centering-Vorgabe für <b>Note {m.grade}</b>.</> : <>Vorderseite liegt außerhalb der PSA-Vorgaben (schlechter als 90/10).</>}{m.borderline && ' Knapp an der Grenze: Messfehler können hier entscheiden.'}</p>
-      {!value.manual && <p class="fine">Automatisch gemessen. Bitte prüfe, ob die Linien genau auf Kante und Rahmen liegen.</p>}
+      <dl class="ratios"><div><dt>{t('left_right')}</dt><dd>{percent(m.leftRight.a)}/{percent(m.leftRight.b)}</dd></div><div><dt>{t('top_bottom')}</dt><dd>{percent(m.topBottom.a)}/{percent(m.topBottom.b)}</dd></div></dl>
+      <p class="verdict">{m.grade ? <Rich text={t('grade_ok')}><b>{t('grade', { n: m.grade })}</b></Rich> : t('grade_none')}{m.borderline && ` ${t('borderline')}`}</p>
+      {!value.manual && <p class="fine">{t('measured')}</p>}
     </>}
-    <p class="fine">Centering allein sagt keine PSA-Note voraus. Ecken, Kanten, Oberfläche und die Rückseite zählen ebenfalls und werden hier nicht geprüft.</p>
+    <p class="fine">{t('centering_only')}</p>
   </div>;
 }

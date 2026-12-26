@@ -41,7 +41,7 @@ summary { min-height: 48px; display: list-item; align-content: center; cursor: p
 .prices { display: grid; gap: 14px; } .value { padding-top: 14px; border-top: 1px solid var(--line); } .value h3 { margin: 0; font-weight: 600; } .amount { font-size: 1.3rem; font-weight: 700; font-variant-numeric: tabular-nums; } .big .amount { font-size: 1.9rem; color: var(--green); } .value .amount.none { font-size: 1.1rem; font-weight: 400; color: var(--soft); } .amount small { display: inline; }
 .kind { color: var(--text); } .kind.angebot { color: var(--amber); } .kind.verkauf { color: var(--green); }
 .total { display: grid; } .total b { font-size: 2.2rem; line-height: 1.2; color: var(--green); } .total span { color: var(--soft); } .sort { display: flex; justify-content: space-between; gap: 8px; } .sort > button { min-width: 48px; padding: 8px; } .sort .chips button { padding: 8px 12px; }
-.empty { min-height: 60dvh; align-content: center; justify-items: center; text-align: center; } .own { width: 100%; max-height: 60dvh; object-fit: contain; }
+.empty { min-height: 60dvh; align-content: center; justify-items: center; text-align: center; } .welcome { min-height: 100dvh; } .welcome img { border-radius: 22px; } .welcome .chips { justify-content: center; } .own { width: 100%; max-height: 60dvh; object-fit: contain; }
 .facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin: 0; } dt { color: var(--soft); } dd { margin: 0; }
 
 .centering { display: grid; gap: 12px; } .stage { position: relative; } .stage img { display: block; width: 100%; aspect-ratio: 1100 / 1558; border-radius: 8px; } .stage svg { position: absolute; inset: 0; width: 100%; height: 100%; }

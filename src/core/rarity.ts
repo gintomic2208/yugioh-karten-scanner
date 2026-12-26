@@ -1,3 +1,5 @@
+import { de } from '../lang/de.ts';
+
 /** Einheitliche Namen der Seltenheiten; die Quellen mischen Kürzel, Schreibweisen und Sammelbegriffe. */
 const SHORT: Record<string, string> = {
   C: 'Common', NR: 'Short Print', SP: 'Short Print', SSP: 'Super Short Print', R: 'Rare', SR: 'Super Rare', UR: 'Ultra Rare', ScR: 'Secret Rare', UtR: 'Ultimate Rare', GR: 'Ghost Rare', PScR: 'Prismatic Secret Rare', QCScR: 'Quarter Century Secret Rare',
@@ -19,9 +21,9 @@ export function rarityOf(raw: string): string | null {
 
 /** Woran man die Seltenheit an der Karte erkennt. Nur verbreitete, eindeutig beschreibbare. */
 export const RARITY_HINT: Record<string, string> = {
-  Common: 'Nichts glänzt.', 'Short Print': 'Nichts glänzt, sieht aus wie eine Common.', Rare: 'Nur der Kartenname ist silbern.', 'Super Rare': 'Nur das Bild glänzt, der Name nicht.', 'Ultra Rare': 'Bild glänzt, Name ist gold.',
-  'Secret Rare': 'Bild glänzt mit diagonalem Glitzermuster, Name in Regenbogenfarben.', 'Prismatic Secret Rare': 'Bild glänzt mit feinem Glitzermuster, Name in Regenbogenfarben.', 'Ultimate Rare': 'Bild und Rahmen sind fühlbar geprägt, Name ist gold.',
-  'Ghost Rare': 'Das Bild wirkt fast farblos und dreidimensional, Name ist silbern.', 'Starlight Rare': 'Die ganze Karte glitzert mit feinem Kreuzmuster.', "Collector's Rare": 'Bild und Rahmen haben eine feine, fühlbare Struktur.',
-  'Quarter Century Secret Rare': 'Im Textfeld schimmert ein Wasserzeichen mit der „25“.', 'Platinum Secret Rare': 'Bild glänzt silbrig mit Glitzermuster.', 'Gold Rare': 'Bildrahmen und Name sind gold.', 'Gold Secret Rare': 'Goldener Rahmen, Bild mit Glitzermuster.',
-  'Starfoil Rare': 'Die ganze Karte zeigt ein Sternmuster.', 'Shatterfoil Rare': 'Die ganze Karte zeigt ein Splittermuster.', 'Mosaic Rare': 'Die ganze Karte zeigt ein Mosaikmuster.',
+  Common: de.hint_common, 'Short Print': de.hint_short_print, Rare: de.hint_rare, 'Super Rare': de.hint_super, 'Ultra Rare': de.hint_ultra,
+  'Secret Rare': de.hint_secret, 'Prismatic Secret Rare': de.hint_prismatic, 'Ultimate Rare': de.hint_ultimate,
+  'Ghost Rare': de.hint_ghost, 'Starlight Rare': de.hint_starlight, "Collector's Rare": de.hint_collectors,
+  'Quarter Century Secret Rare': de.hint_quarter, 'Platinum Secret Rare': de.hint_platinum, 'Gold Rare': de.hint_gold, 'Gold Secret Rare': de.hint_gold_secret,
+  'Starfoil Rare': de.hint_starfoil, 'Shatterfoil Rare': de.hint_shatterfoil, 'Mosaic Rare': de.hint_mosaic,
 };

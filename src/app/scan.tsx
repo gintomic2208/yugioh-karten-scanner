@@ -3,10 +3,12 @@ import { Capacitor } from '@capacitor/core';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { LANGUAGES, type CardDetails, type CardRef, type Centering, type EditionId, type Language, type ScanResult, type Valuation } from '../core/types.ts';
 import { toVariant } from '../core/details.ts';
+import { de } from '../lang/de.ts';
+import { getUi, languageName, localUrl, say, t } from '../lang/index.ts';
 import { api } from './api.ts';
 import { CenteringView } from './centering.tsx';
 import { samePrint, type Store } from './store.ts';
-import { BlobImage, Busy, CatalogImage, Chips, Icon, LANGUAGE_NAMES, message, Notice, Prices, Sell } from './ui.tsx';
+import { BlobImage, Busy, CardName, CatalogImage, Chips, Icon, LocalName, message, Notice, Prices, Rich, Sell } from './ui.tsx';
 
 /** Öffnet die Kamera-App bzw. Galerie. `null` heißt: abgebrochen. */
 async function takePhoto(from: 'camera' | 'gallery'): Promise<Blob | null> {
@@ -23,19 +25,19 @@ async function takePhoto(from: 'camera' | 'gallery'): Promise<Blob | null> {
   } catch (e) {
     const text = message(e);
     if (/cancel/i.test(text)) return null;
-    if (/permission|access|denied/i.test(text)) throw new Error('Die App darf nicht auf die Kamera zugreifen. Erlaube es in den Android-Einstellungen unter Apps > Yu-Gi-Oh! Scanner > Berechtigungen, oder wähle ein Foto aus der Galerie.');
-    throw new Error('Die Kamera hat kein Foto geliefert. Du kannst stattdessen ein Foto aus der Galerie wählen.');
+    if (/permission|access|denied/i.test(text)) throw new Error(de.camera_denied);
+    throw new Error(de.camera_empty);
   }
 }
 
 export function ScanTab({ store, restored, onSaved }: { store: Store; restored: Blob | null; onSaved: (id: string) => void }) {
-  const [busy, setBusy] = useState(''), [error, setError] = useState(''), [result, setResult] = useState<ScanResult | null>(null), [run, setRun] = useState(0);
-  const work = async (text: string, job: () => Promise<ScanResult | null>) => {
-    setError(''); setBusy(text);
+  const [busy, setBusy] = useState(false), [error, setError] = useState(''), [result, setResult] = useState<ScanResult | null>(null), [run, setRun] = useState(0);
+  const work = async (job: () => Promise<ScanResult | null>) => {
+    setError(''); setBusy(true);
     try { const r = await job(); if (r) { setResult(r); setRun(n => n + 1); scrollTo(0, 0); } } catch (e) { setError(message(e)); }
-    setBusy('');
+    setBusy(false);
   };
-  const scan = (blob: Blob) => work('Karte wird erkannt …', () => api.scan(blob));
+  const scan = (blob: Blob) => work(() => api.scan(blob, getUi()));
   const shoot = async (from: 'camera' | 'gallery') => {
     setError('');
     try { const b = await takePhoto(from); if (b) await scan(b); } catch (e) { setError(message(e)); }
@@ -43,20 +45,20 @@ export function ScanTab({ store, restored, onSaved }: { store: Store; restored: 
   useEffect(() => { if (restored) void scan(restored); }, [restored]);
 
   if (!result) return <main class="home">
-    <h1>Was ist deine Karte wert?</h1>
+    <h1>{t('home_title')}</h1>
     <div class="frame">
-      {busy ? <Busy text={busy} /> : <>
-        <button type="button" class="primary" onClick={() => shoot('camera')}><Icon name="camera" />Karte fotografieren</button>
-        <button type="button" onClick={() => shoot('gallery')}><Icon name="image" />Foto auswählen</button>
+      {busy ? <Busy text={t('recognizing')} /> : <>
+        <button type="button" class="primary" onClick={() => shoot('camera')}><Icon name="camera" />{t('take_photo')}</button>
+        <button type="button" onClick={() => shoot('gallery')}><Icon name="image" />{t('pick_photo')}</button>
       </>}
     </div>
-    {error ? <Notice kind="error">{error}</Notice> : <p class="tip">Leg die Karte flach und ohne Hülle auf einen einfarbigen Untergrund. Alle vier Ecken müssen im Bild sein.</p>}
+    {error ? <Notice kind="error">{say(error)}</Notice> : <p class="tip">{t('home_tip')}</p>}
   </main>;
 
   return <main>
-    <header class="bar"><button type="button" onClick={() => { setResult(null); setError(''); }}><Icon name="back" />Neu</button><h1>Ergebnis</h1></header>
-    {error && <Notice kind="error">{error}</Notice>}
-    {busy ? <Busy text={busy} /> : <Result key={run} store={store} r={result} onSaved={id => { setResult(null); onSaved(id); }} onRetake={() => shoot('camera')} onSelect={i => work('Karte wird erkannt …', () => api.select(i))} />}
+    <header class="bar"><button type="button" onClick={() => { setResult(null); setError(''); }}><Icon name="back" />{t('again')}</button><h1>{t('result')}</h1></header>
+    {error && <Notice kind="error">{say(error)}</Notice>}
+    {busy ? <Busy text={t('recognizing')} /> : <Result key={run} store={store} r={result} onSaved={id => { setResult(null); onSaved(id); }} onRetake={() => shoot('camera')} onSelect={i => work(() => api.select(i, getUi()))} />}
   </main>;
 }
 
@@ -66,48 +68,49 @@ function Result({ store, r, onSaved, onRetake, onSelect }: { store: Store; r: Sc
   const [centering, setCentering] = useState(r.centering);
   return <>
     <Photo r={r} onSelect={onSelect} />
-    {r.issues.map(i => <Notice key={i.code} kind={i.severity === 'stop' ? 'error' : 'warn'}>{i.text}</Notice>)}
-    {r.issues.some(i => i.code !== 'mehrere') && <button type="button" onClick={onRetake}><Icon name="camera" />Neu fotografieren</button>}
+    {r.issues.map(i => <Notice key={i.code} kind={i.severity === 'stop' ? 'error' : 'warn'}>{say(i.text)}</Notice>)}
+    {r.issues.some(i => i.code !== 'mehrere') && <button type="button" onClick={onRetake}><Icon name="camera" />{t('retake')}</button>}
     {r.card && (card
       ? <CardPanel key={card.key} store={store} card={card} r={r} centering={centering} onSaved={onSaved} onCard={setCard} onOther={() => setCard(null)} />
       : <Choose r={r} onPick={setCard} />)}
-    {r.card && centering && <section class="panel"><h2>Centering</h2><CenteringView card={r.card} value={centering} onChange={setCentering} /></section>}
+    {r.card && centering && <section class="panel"><h2>{t('centering')}</h2><CenteringView card={r.card} value={centering} onChange={setCentering} /></section>}
   </>;
 }
 
 function Photo({ r, onSelect }: { r: ScanResult; onSelect: (i: number) => void }) {
-  return <div class="photo" style={{ aspectRatio: `${r.width} / ${r.height}`, maxWidth: `calc(46vh * ${r.width / r.height})` }}><BlobImage load={r.photo} alt="Dein Foto" />
-    <svg viewBox={`0 0 ${r.width} ${r.height}`}>{r.quads.map((q, i) => <polygon key={i} points={q.map(p => p.join()).join(' ')} class={i === r.selected ? 'on' : ''} {...i !== r.selected && { role: 'button', tabIndex: 0, 'aria-label': `Karte ${i + 1} auswerten`, onClick: () => onSelect(i), onKeyDown: (e: KeyboardEvent) => e.key === 'Enter' && onSelect(i) }} />)}</svg>
+  return <div class="photo" style={{ aspectRatio: `${r.width} / ${r.height}`, maxWidth: `calc(46vh * ${r.width / r.height})` }}><BlobImage load={r.photo} alt={t('your_photo')} />
+    <svg viewBox={`0 0 ${r.width} ${r.height}`}>{r.quads.map((q, i) => <polygon key={i} points={q.map(p => p.join()).join(' ')} class={i === r.selected ? 'on' : ''} {...i !== r.selected && { role: 'button', tabIndex: 0, 'aria-label': t('evaluate_card', { n: i + 1 }), onClick: () => onSelect(i), onKeyDown: (e: KeyboardEvent) => e.key === 'Enter' && onSelect(i) }} />)}</svg>
   </div>;
 }
 
 function Choose({ r, onPick }: { r: ScanResult; onPick: (c: CardRef) => void }) {
   const list = r.recognition?.candidates ?? [];
-  const known = r.recognition?.known;
+  const known = r.recognition?.known, first = list[0]?.card;
   return <section class="panel">
-    <h2>{known ? `Erkannt: ${known}` : list.length ? 'Welche Karte ist es?' : 'Karte nicht erkannt'}</h2>
-    <p>{known ? 'Nur der genaue Druck ist offen. Vergleiche die Setnummer auf deiner Karte (rechts unter dem Bild, zum Beispiel LOB-DE001) und wähle sie aus.' : list.length ? 'Die Erkennung ist nicht eindeutig. Vergleiche Bild und Setnummer mit deiner Karte.' : 'Suche die Karte über Namen oder Setnummer.'}</p>
+    <h2>{known && first ? <Rich text={t('recognized')}><CardName card={first} /></Rich> : t(list.length ? 'which_card' : 'not_recognized')}</h2>
+    {known && first && <LocalName card={first} />}
+    <p>{t(known ? 'print_hint' : list.length ? 'compare_hint' : 'search_hint')}</p>
     <CardList cards={list.map(c => c.card)} onPick={onPick} />
     <Search onPick={onPick} open={!list.length} />
   </section>;
 }
 
 export const CardList = ({ cards, onPick }: { cards: CardRef[]; onPick: (c: CardRef) => void }) => <ul class="cards">{cards.map(c =>
-  <li key={c.key}><button type="button" onClick={() => onPick(c)}><CatalogImage picture={c.picture} alt="" /><span><b>{c.name}</b>{c.language === 'ja' && <small>{c.englishName}</small>}<small>{c.setName}</small><small>{c.number || 'ohne Nummer'}, {LANGUAGE_NAMES[c.language]}</small></span></button></li>)}</ul>;
+  <li key={c.key}><button type="button" onClick={() => onPick(c)}><CatalogImage picture={c.picture} alt="" /><span><b><CardName card={c} /></b><LocalName card={c} /><small lang={c.language}>{c.setName}</small><small>{c.number || t('no_number')}, {languageName(c.language)}</small></span></button></li>)}</ul>;
 
 export function Search({ onPick, open }: { onPick: (c: CardRef) => void; open: boolean }) {
   const [text, setText] = useState(''), [language, setLanguage] = useState<Language | ''>(''), [cards, setCards] = useState<CardRef[] | null>(null), [error, setError] = useState('');
   useEffect(() => {
     if (text.trim().length < 2) { setCards(null); return; }
     let current = true;
-    const t = setTimeout(() => api.search(text, language || undefined).then(c => { if (current) { setCards(c); setError(''); } }, e => { if (current) setError(message(e)); }), 250);
-    return () => { current = false; clearTimeout(t); };
+    const timer = setTimeout(() => api.search(text, language || undefined, getUi()).then(c => { if (current) { setCards(c); setError(''); } }, e => { if (current) setError(message(e)); }), 250);
+    return () => { current = false; clearTimeout(timer); };
   }, [text, language]);
-  return <details class="search" open={open}><summary>Selbst suchen</summary>
-    <div class="fields"><label>Name, Set oder Setnummer<input type="search" value={text} placeholder="z. B. LOB-DE001" onInput={e => setText(e.currentTarget.value)} /></label>
-      <label>Sprache<select value={language} onChange={e => setLanguage(e.currentTarget.value as Language | '')}><option value="">Alle</option>{LANGUAGES.map(l => <option key={l} value={l}>{LANGUAGE_NAMES[l]}</option>)}</select></label></div>
-    {error && <Notice kind="error">{error}</Notice>}
-    {cards && (cards.length ? <CardList cards={cards} onPick={onPick} /> : <p>Nichts gefunden. Versuche nur den Namen oder nur die Setnummer, zum Beispiel „LOB-DE001“.</p>)}
+  return <details class="search" open={open}><summary>{t('search_self')}</summary>
+    <div class="fields"><label>{t('search_label')}<input type="search" value={text} placeholder={t('search_example')} onInput={e => setText(e.currentTarget.value)} /></label>
+      <label>{t('language')}<select value={language} onChange={e => setLanguage(e.currentTarget.value as Language | '')}><option value="">{t('all')}</option>{LANGUAGES.map(l => <option key={l} value={l}>{languageName(l)}</option>)}</select></label></div>
+    {error && <Notice kind="error">{say(error)}</Notice>}
+    {cards && (cards.length ? <CardList cards={cards} onPick={onPick} /> : <p>{t('nothing_found')}</p>)}
   </details>;
 }
 
@@ -144,33 +147,34 @@ function CardPanel({ store, card, r, centering, onSaved, onCard, onOther }: {
       const id = crypto.randomUUID();
       await store.add({ id, createdAt: new Date().toISOString(), card, variant, edition: details.edition, setDate: details.setDate, valuation, centering }, { photo: r.photo, card: r.card, thumb: r.thumb });
       onSaved(id);
-    } catch (e) { console.error(e); setError('Die Karte konnte nicht gespeichert werden. Ist auf dem Handy noch Speicher frei?'); setSaving(false); }
+    } catch (e) { console.error(e); setError(de.save_failed); setSaving(false); }
   };
-  const hint = (list: { id: string; hint: string }[], id: string | null) => { const h = list.find(o => o.id === id)?.hint; return h && <p class="fine">{h}</p>; };
+  const local = <T extends { label: string }>(list: T[]) => list.map(o => ({ ...o, label: say(o.label) }));
+  const hint = (list: { id: string; hint: string }[], id: string | null) => { const h = list.find(o => o.id === id)?.hint; return h && <p class="fine">{say(h)}</p>; };
   return <><section class="panel">
-    <h2>{card.name}</h2>
-    <p class="meta">{card.setName}, Nr. {card.number || 'unbekannt'}, {LANGUAGE_NAMES[card.language]}</p>
-    <button type="button" class="link" onClick={onOther}>Andere Karte wählen</button>
-    {details && details.languages.length > 1 && <><h3>Sprache</h3><Chips label="Sprache" value={card.language} options={details.languages.map(l => ({ id: l, label: LANGUAGE_NAMES[l] }))} onPick={pickLanguage} /></>}
-    {!details && !error && <Busy text="Kartendaten werden geladen …" />}
+    <h2><CardName card={card} /></h2><LocalName card={card} />
+    <p class="meta"><span lang={card.language}>{card.setName}</span>, {card.number ? t('number', { n: card.number }) : t('number_unknown')}, {languageName(card.language)}</p>
+    <button type="button" class="link" onClick={onOther}>{t('other_card')}</button>
+    {details && details.languages.length > 1 && <><h3>{t('language')}</h3><Chips label={t('language')} value={card.language} options={details.languages.map(l => ({ id: l, label: languageName(l) }))} onPick={pickLanguage} /></>}
+    {!details && !error && <Busy text={t('details_loading')} />}
     {details && <>
-      <h3>{rarity ? 'Seltenheit' : 'Welche Seltenheit hat deine Karte?'}</h3>
-      {!rarity && <p class="fine">Davon hängt der Preis stark ab. Auf einem Foto ist der Glanz nicht sicher zu erkennen, deshalb entscheidest du.</p>}
-      <Chips label="Seltenheit" value={rarity} options={details.rarities} onPick={setRarity} />
-      {rarity ? hint(details.rarities, rarity) : details.rarities.map(o => o.hint && <p class="fine" key={o.id}><b>{o.label}:</b> {o.hint}</p>)}
-      <h3>{edition ? 'Auflage' : 'Welche Auflage hast du?'}</h3>
-      <Chips label="Auflage" value={edition} options={details.editions as { id: EditionId; label: string }[]} onPick={setEdition} />
-      {edition ? hint(details.editions, edition) : details.editions.map(o => <p class="fine" key={o.id}><b>{o.label}:</b> {o.hint}</p>)}
-      {details.versions.length > 1 && <><h3>Cardmarket-Fassung</h3>
-        <p class="fine">Cardmarket führt diese Karte in {details.versions.length} Fassungen, etwa für andere Regionen oder Seltenheiten. Sieh sie dir an und wähle deine, sonst gibt es keinen Cardmarket-Preis.</p>
-        <ul>{details.versions.map((id, n) => <li key={id}><a href={`https://www.cardmarket.com/de/YuGiOh/Products?idProduct=${id}`} target="_blank" rel="noreferrer">Fassung {n + 1} ansehen</a></li>)}</ul>
-        <Chips label="Cardmarket-Fassung" value={version ? String(version) : null} options={details.versions.map((id, n) => ({ id: String(id), label: `Fassung ${n + 1}` }))} onPick={id => setVersion(Number(id))} /></>}
+      <h3>{t(rarity ? 'rarity' : 'which_rarity')}</h3>
+      {!rarity && <p class="fine">{t('rarity_why')}</p>}
+      <Chips label={t('rarity')} value={rarity} options={local(details.rarities)} onPick={setRarity} />
+      {rarity ? hint(details.rarities, rarity) : details.rarities.map(o => o.hint && <p class="fine" key={o.id}><b>{say(o.label)}:</b> {say(o.hint)}</p>)}
+      <h3>{t(edition ? 'edition' : 'which_edition')}</h3>
+      <Chips label={t('edition')} value={edition} options={local(details.editions as { id: EditionId; label: string }[])} onPick={setEdition} />
+      {edition ? hint(details.editions, edition) : details.editions.map(o => <p class="fine" key={o.id}><b>{say(o.label)}:</b> {say(o.hint)}</p>)}
+      {details.versions.length > 1 && <><h3>{t('cm_version')}</h3>
+        <p class="fine">{t('cm_version_why', { n: details.versions.length })}</p>
+        <ul>{details.versions.map((id, n) => <li key={id}><a href={localUrl(`https://www.cardmarket.com/de/YuGiOh/Products?idProduct=${id}`)} target="_blank" rel="noreferrer">{t('version_view', { n: n + 1 })}</a></li>)}</ul>
+        <Chips label={t('cm_version')} value={version ? String(version) : null} options={details.versions.map((id, n) => ({ id: String(id), label: t('version', { n: n + 1 }) }))} onPick={id => setVersion(Number(id))} /></>}
     </>}
-    {error && <Notice kind="error" action={<button type="button" onClick={() => setAttempt(n => n + 1)}>Erneut versuchen</button>}>{error}</Notice>}
-    {variant && !valuation && !error && <Busy text="Preise werden geladen …" />}
+    {error && <Notice kind="error" action={<button type="button" onClick={() => setAttempt(n => n + 1)}>{t('retry')}</button>}>{say(error)}</Notice>}
+    {variant && !valuation && !error && <Busy text={t('prices_loading')} />}
     {valuation && <Prices v={valuation} />}
-    {copies > 0 && <Notice kind="warn" action={<div class="row"><button type="button" class="primary" onClick={() => save(true)}>Weiteres Exemplar speichern</button><button type="button" onClick={() => setCopies(0)}>Abbrechen</button></div>}>Diese Karte ist schon {copies === 1 ? 'einmal' : `${copies}-mal`} in deiner Sammlung.</Notice>}
-    {variant && !copies && <button type="button" class="primary wide" disabled={saving || !valuation && !error} onClick={() => save(false)}>{valuation || !error ? 'In Sammlung speichern' : 'Ohne Preise speichern'}</button>}
+    {copies > 0 && <Notice kind="warn" action={<div class="row"><button type="button" class="primary" onClick={() => save(true)}>{t('save_copy')}</button><button type="button" onClick={() => setCopies(0)}>{t('cancel')}</button></div>}>{copies === 1 ? t('saved_once') : t('saved_often', { n: copies })}</Notice>}
+    {variant && !copies && <button type="button" class="primary wide" disabled={saving || !valuation && !error} onClick={() => save(false)}>{t(valuation || !error ? 'save' : 'save_without')}</button>}
   </section>
     {variant && (valuation || error) && <Sell card={card} variant={variant} v={valuation} />}
   </>;
