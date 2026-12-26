@@ -12,8 +12,8 @@ import './style.css';
 import { Busy, Chips, day, Icon, message, Notice, Rich } from './ui.tsx';
 
 type Catalog = { cards: number; prints: number; built: string };
-type Tab = 'scannen' | 'sammlung' | 'einstellungen';
-const TABS = [{ id: 'scannen', label: 'tab_scan', icon: 'scan' }, { id: 'sammlung', label: 'tab_collection', icon: 'cards' }, { id: 'einstellungen', label: 'tab_settings', icon: 'settings' }] as const;
+type Tab = 'scannen' | 'sammlung' | 'spenden' | 'einstellungen';
+const TABS = [{ id: 'scannen', label: 'tab_scan', icon: 'scan' }, { id: 'sammlung', label: 'tab_collection', icon: 'cards' }, { id: 'spenden', label: 'tab_donate', icon: 'heart' }, { id: 'einstellungen', label: 'tab_settings', icon: 'settings' }] as const;
 const route = () => { const [tab, id] = location.hash.slice(1).split('/'); return { tab: (TABS.some(x => x.id === tab) ? tab : 'scannen') as Tab, id }; };
 const go = (path: string) => { location.hash = path; };
 
@@ -50,6 +50,7 @@ function App() {
       {/* bleibt geladen, damit ein Ergebnis beim Wechsel des Reiters nicht verloren geht */}
       <div hidden={at.tab !== 'scannen'}><ScanTab store={store} restored={restored} onSaved={id => go(`sammlung/${id}`)} /></div>
       {at.tab === 'sammlung' && (at.id ? <EntryView key={at.id} store={store} id={at.id} onBack={() => go('sammlung')} onOpen={id => go(`sammlung/${id}`)} /> : <CollectionTab store={store} onOpen={id => go(`sammlung/${id}`)} onScan={() => go('scannen')} />)}
+      {at.tab === 'spenden' && <main class="empty"><h1>{t('donate')}</h1><p>{t('donate_about')}</p><a class="button primary" href="https://www.paypal.com/paypalme/gintomic2208" target="_blank" rel="noreferrer"><Icon name="out" />{t('donate_button')}</a></main>}
       {at.tab === 'einstellungen' && <Settings catalog={catalog} onLanguage={save} />}
     </>}
     <nav>{TABS.map(x => <a key={x.id} href={`#${x.id}`} aria-current={x.id === at.tab ? 'page' : undefined}><Icon name={x.icon} />{t(x.label)}</a>)}</nav>

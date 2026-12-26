@@ -1,7 +1,7 @@
 import type { Texts } from './de.ts';
 
 export const ja: Texts = {
-  tab_scan: 'スキャン', tab_collection: 'コレクション', tab_settings: '設定',
+  tab_scan: 'スキャン', tab_collection: 'コレクション', tab_donate: '寄付', tab_settings: '設定',
   app_starting: 'アプリを起動しています…', storage_blocked: 'アプリの保存領域を開けません。スマホに空き容量があるか確認してください。',
   worker_failed: '認識機能を起動できませんでした。アプリを開き直し、Android System WebViewを更新してください。',
   failed: 'うまくいきませんでした。', failed_detail: 'うまくいきませんでした。もう一度お試しください。（{detail}、メモリ {gb} GB）',
@@ -91,4 +91,5 @@ export const ja: Texts = {
   data: 'データとライセンス', catalog: 'カード{cards}種類、7言語の収録版{prints}件（{day}時点）。これより後に発売されたセットは、このバージョンでは認識できません。', data_local: '写真とコレクションはこのスマホだけに保存されます。アプリをアンインストールすると消えます。',
   license_lists: 'セットリスト、カードナンバー、カード名：{link}（CC BY-SA 4.0）、YGOJSON（MIT）', license_cards: 'カード情報と画像：{link}', license_prices: '価格：Cardmarket（毎日更新の価格ファイル）、TCGplayer（TCGCSV経由）。為替レート：Frankfurter',
   license_models: '画像比較：DINOv2（Apache-2.0）。文字認識：PaddleOCR（Apache-2.0）', unofficial: '非公式アプリです。Konami、Cardmarket、PSAとは関係ありません。カード画像 © Konami',
+  donate: 'アプリを応援する', donate_about: 'このアプリは無料です。気に入っていただけたら、任意でご寄付いただけます。金額は PayPal でご自由に選べます。', donate_button: 'PayPal で寄付する',
 };

@@ -1,7 +1,7 @@
 // Vorlage für alle Sprachen. Kern und Worker liefern immer diese deutschen Texte, auch gespeichert; übersetzt wird erst beim Anzeigen (siehe index.ts).
 export const de = {
   // Reiter und Start
-  tab_scan: 'Scannen', tab_collection: 'Sammlung', tab_settings: 'Einstellungen',
+  tab_scan: 'Scannen', tab_collection: 'Sammlung', tab_donate: 'Spenden', tab_settings: 'Einstellungen',
   app_starting: 'App wird gestartet …', storage_blocked: 'Der Speicher der App lässt sich nicht öffnen. Ist auf dem Handy noch Platz frei?',
   worker_failed: 'Die Erkennung konnte nicht starten. Bitte die App neu öffnen und Android System WebView aktualisieren.',
   failed: 'Das hat nicht geklappt.', failed_detail: 'Das hat nicht geklappt. Bitte noch einmal versuchen. ({detail}, Speicher {gb} GB)',
@@ -102,6 +102,7 @@ export const de = {
   data: 'Daten und Lizenzen', catalog: '{cards} Karten, {prints} Drucke in 7 Sprachen, Stand {day}. Später erschienene Sets erkennt diese App-Version nicht.', data_local: 'Fotos und Sammlung liegen nur auf diesem Handy. Wenn du die App deinstallierst, sind sie weg.',
   license_lists: 'Set-Listen, Setnummern und Kartennamen: {link}, CC BY-SA 4.0, und YGOJSON, MIT', license_cards: 'Kartendaten und Bilder: {link}', license_prices: 'Preise: Cardmarket (tägliche Preisdatei) und TCGplayer (über TCGCSV), Wechselkurs von Frankfurter',
   license_models: 'Bildvergleich: DINOv2, Apache-2.0. Texterkennung: PaddleOCR, Apache-2.0', unofficial: 'Inoffizielle App, keine Verbindung zu Konami, Cardmarket oder PSA. Kartenbilder © Konami.',
+  donate: 'App unterstützen', donate_about: 'Die App ist kostenlos. Wenn sie dir gefällt, kannst du freiwillig spenden. Den Betrag wählst du bei PayPal selbst.', donate_button: 'Mit PayPal spenden',
 };
 export type Texts = Record<keyof typeof de, string>;
 

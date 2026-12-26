@@ -1,7 +1,7 @@
 import type { Texts } from './de.ts';
 
 export const en: Texts = {
-  tab_scan: 'Scan', tab_collection: 'Collection', tab_settings: 'Settings',
+  tab_scan: 'Scan', tab_collection: 'Collection', tab_donate: 'Donate', tab_settings: 'Settings',
   app_starting: 'Starting the app …', storage_blocked: 'The app storage cannot be opened. Is there free space on your phone?',
   worker_failed: 'Card recognition could not start. Please reopen the app and update Android System WebView.',
   failed: 'That did not work.', failed_detail: 'That did not work. Please try again. ({detail}, memory {gb} GB)',
@@ -91,4 +91,5 @@ export const en: Texts = {
   data: 'Data and licences', catalog: '{cards} cards, {prints} prints in 7 languages, as of {day}. This app version does not recognise sets released later.', data_local: 'Photos and collection are stored only on this phone. If you uninstall the app, they are gone.',
   license_lists: 'Set lists, set numbers and card names: {link}, CC BY-SA 4.0, and YGOJSON, MIT', license_cards: 'Card data and pictures: {link}', license_prices: 'Prices: Cardmarket (daily price file) and TCGplayer (via TCGCSV), exchange rate from Frankfurter',
   license_models: 'Image comparison: DINOv2, Apache-2.0. Text recognition: PaddleOCR, Apache-2.0', unofficial: 'Unofficial app, not affiliated with Konami, Cardmarket or PSA. Card images © Konami.',
+  donate: 'Support the app', donate_about: 'The app is free. If you like it, you can make a voluntary donation. You choose the amount on PayPal.', donate_button: 'Donate with PayPal',
 };

@@ -1,7 +1,7 @@
 import type { Texts } from './de.ts';
 
 export const es: Texts = {
-  tab_scan: 'Escanear', tab_collection: 'Colección', tab_settings: 'Ajustes',
+  tab_scan: 'Escanear', tab_collection: 'Colección', tab_donate: 'Donar', tab_settings: 'Ajustes',
   app_starting: 'Iniciando la aplicación …', storage_blocked: 'No se puede abrir el almacenamiento de la aplicación. ¿Queda espacio libre en el móvil?',
   worker_failed: 'No se pudo iniciar el reconocimiento. Vuelve a abrir la aplicación y actualiza Android System WebView.',
   failed: 'No ha funcionado.', failed_detail: 'No ha funcionado. Inténtalo de nuevo. ({detail}, memoria {gb} GB)',
@@ -91,4 +91,5 @@ export const es: Texts = {
   data: 'Datos y licencias', catalog: '{cards} cartas, {prints} impresiones en 7 idiomas, a {day}. Esta versión de la aplicación no reconoce los sets publicados después.', data_local: 'Las fotos y la colección solo se guardan en este móvil. Si desinstalas la aplicación, se pierden.',
   license_lists: 'Listas de sets, números y nombres de cartas: {link}, CC BY-SA 4.0, y YGOJSON, MIT', license_cards: 'Datos e imágenes de cartas: {link}', license_prices: 'Precios: Cardmarket (archivo de precios diario) y TCGplayer (a través de TCGCSV), tipo de cambio de Frankfurter',
   license_models: 'Comparación de imágenes: DINOv2, Apache-2.0. Reconocimiento de texto: PaddleOCR, Apache-2.0', unofficial: 'Aplicación no oficial, sin relación con Konami, Cardmarket ni PSA. Imágenes de las cartas © Konami.',
+  donate: 'Apoyar la app', donate_about: 'La app es gratuita. Si te gusta, puedes hacer una donación voluntaria. Tú eliges el importe en PayPal.', donate_button: 'Donar con PayPal',
 };
